@@ -6,7 +6,14 @@ layout: page
 
 ## 项目说明
 
-这里列出六个公开项目的简短 About 文案。每个项目页都会写清主线、证据环境和未验证范围；`vcan`、Gazebo 和 QEMU 只能说明软件或仿真路径跑通，不能代替真机测试。
+这里列出七个公开项目的简短 About 文案。每个项目页都会写清主线、证据环境和未验证范围；`vcan`、Gazebo 和 QEMU 只能说明软件或仿真路径跑通，不能代替真机测试。
+
+### det-embodied-rt
+
+- **About：** 具身端侧推理运行时：ACT 动作块时间契约、ONNX/ORT 后端与可复判的执行安全——按实际应用时刻选步、迟到/过期整块拒收、超时 fail-closed。
+- **证据：** C++ ORT CPU parity 4.77e-7 / 7.45e-7（tol 1e-3）；bench P50 51.7 ms / P99 56.1 ms（x86 CPU 示例）；80 ms 就绪→第 4 步、57 ms 块整块拒收；5 s live 有效动作 98.4–99.1%；37 组 / 470 条 CHECK + ACT adapter 64 条 CHECK。
+- **边界：** 本机无 GPU；TensorRT / Orin 板端路径仅代码与 runbook 就绪（未链接、未运行）；真实相机未测；闭环是 x86 CPU + MuJoCo 仿真；ACT 不是 VLA。
+- [看项目说明](/projects/det-embodied-rt/) · [源码与文档](https://github.com/Quchaosheng/det-embodied-rt)
 
 ### Workbench Mobile Home Robot
 
@@ -19,7 +26,7 @@ layout: page
 
 - **About：** 把 ROS 2 应用、中间件与内核事件按可比身份和受控时间窗口归属成证据图；证据不足时拒绝下诊断结论。
 - **证据：** RuntimeEvent、ROS 2 tracing、eBPF/CAN 适配、关联和配对验证流程。
-- **边界：** 仓库当前以 Ubuntu 22.04 / ROS 2 Humble 和开发检查为主，不把它写成通用 24.04 / Jazzy 路径。
+- **边界：** 仓库当前以 Ubuntu 22.04 / ROS 2 Humble 和开发检查为主，不把它写成通用 24.04 / Jazzy 路径。另在 [`v3-causal-gate`](https://github.com/Quchaosheng/RoboTraceOpt/tree/v3-causal-gate) 分支发布 C++20 实验原型（7 跳因果 DAG、证据不足门禁、28 项断言/8 组），真实 eBPF/PMU 因无 root 权限未实测。
 - [看项目说明](/projects/robotraceopt/) · [源码与运行步骤](https://github.com/Quchaosheng/RoboTraceOpt)
 
 ### Embodied Agent Runtime
