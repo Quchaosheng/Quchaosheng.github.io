@@ -37,6 +37,14 @@ cover: /image/projects/robotraceopt.png
 | `experiments/` | 故障目录、受控 runner、配对比较 | 组织 F1-F6 的开发实验流程 |
 | `scripts/` | 构建、预检、采集、smoke 与实验入口 | 运行和检查这些步骤 |
 
+## v3 实验分支（C++20）
+
+公开 `main` 是 Python / ROS 2 Humble 的诊断与优化流程；另有 [`v3-causal-gate`](https://github.com/Quchaosheng/RoboTraceOpt/tree/v3-causal-gate) 分支发布 C++20 实验原型：
+
+- 单帧 7 跳因果 DAG（相机 SOF → DMA → 前缀 → 动作头 → SHM → 实时唤醒 → CAN 回执）、乱序重排、分位数与 Perfetto JSON 导出。
+- P99.99 次序统计量门禁要求至少 29956 个独立窗口；样本不足、丢事件或跨钟源残差超限时返回 `InsufficientEvidence`（退出码 2），四分支 CLI 可复现；本机 Linux 28 项断言 / 8 组全绿。
+- 边界：合成 profile 只用于判定层演示；真实 eBPF/PMU 采集器已编译，但无 root 权限导致加载与 `perf_event_open` 被 EPERM 阻塞，真实内核短链、硬件 PMU 与 GPU 对时未实测。许可证：`main` 为 Apache-2.0，v3 分支暂为 MIT（合并前需统一）。
+
 ## 先跑一次
 
 下面的命令先确认核心工作区能构建、软件 smoke 能通过。性能和调度问题还要在目标环境里单独测。
