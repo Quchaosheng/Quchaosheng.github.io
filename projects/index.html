@@ -18,14 +18,14 @@
 
 <title>项目 | Quchaosheng&#39;s Notes</title>
 
-    <meta name="description" content="项目说明 这里列出六个公开项目的简短 About 文案。每个项目页都会写清主线、证据环境和未验证范围； vcan 、Gazebo 和 QEMU 只能说明软件或仿真路径跑通，不能代替真机测试。 Workbench Mobile Home Robot About： 证据优先的移动家务机器人运行时；受限语义动作、追加式事件库，以及能给出 confirmed...">
+    <meta name="description" content="项目说明 这里列出七个公开项目的简短 About 文案。每个项目页都会写清主线、证据环境和未验证范围； vcan 、Gazebo 和 QEMU 只能说明软件或仿真路径跑通，不能代替真机测试。 det-embodied-rt About： 具身端侧推理运行时：ACT 动作块时间契约、ONNX&amp;#x2F;ORT 后端与可复判的执行安全——按实际应用时刻选步...">
 
 <link rel="canonical" href="https://quchaosheng.github.io/projects/">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:type" content="website">
 <meta property="og:title" content="项目 | Quchaosheng&#39;s Notes">
 
-    <meta property="og:description" content="项目说明 这里列出六个公开项目的简短 About 文案。每个项目页都会写清主线、证据环境和未验证范围； vcan 、Gazebo 和 QEMU 只能说明软件或仿真路径跑通，不能代替真机测试。 Workbench Mobile Home Robot About： 证据优先的移动家务机器人运行时；受限语义动作、追加式事件库，以及能给出 confirmed...">
+    <meta property="og:description" content="项目说明 这里列出七个公开项目的简短 About 文案。每个项目页都会写清主线、证据环境和未验证范围； vcan 、Gazebo 和 QEMU 只能说明软件或仿真路径跑通，不能代替真机测试。 det-embodied-rt About： 具身端侧推理运行时：ACT 动作块时间契约、ONNX&amp;#x2F;ORT 后端与可复判的执行安全——按实际应用时刻选步...">
 
 <meta property="og:url" content="https://quchaosheng.github.io/projects/">
 <meta property="og:site_name" content="Quchaosheng&#39;s Notes">
@@ -36,7 +36,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="项目 | Quchaosheng&#39;s Notes">
 
-    <meta name="twitter:description" content="项目说明 这里列出六个公开项目的简短 About 文案。每个项目页都会写清主线、证据环境和未验证范围； vcan 、Gazebo 和 QEMU 只能说明软件或仿真路径跑通，不能代替真机测试。 Workbench Mobile Home Robot About： 证据优先的移动家务机器人运行时；受限语义动作、追加式事件库，以及能给出 confirmed...">
+    <meta name="twitter:description" content="项目说明 这里列出七个公开项目的简短 About 文案。每个项目页都会写清主线、证据环境和未验证范围； vcan 、Gazebo 和 QEMU 只能说明软件或仿真路径跑通，不能代替真机测试。 det-embodied-rt About： 具身端侧推理运行时：ACT 动作块时间契约、ONNX&amp;#x2F;ORT 后端与可复判的执行安全——按实际应用时刻选步...">
 
 
     <meta name="twitter:image" content="https://quchaosheng.github.io/image/projects/robotraceopt.png">
@@ -174,7 +174,13 @@
         <h1 class="post-title">项目</h1>
         
         <section class="post-content">
-            <h2 id="项目说明"><a href="#项目说明" class="headerlink" title="项目说明"></a>项目说明</h2><p>这里列出六个公开项目的简短 About 文案。每个项目页都会写清主线、证据环境和未验证范围；<code>vcan</code>、Gazebo 和 QEMU 只能说明软件或仿真路径跑通，不能代替真机测试。</p>
+            <h2 id="项目说明"><a href="#项目说明" class="headerlink" title="项目说明"></a>项目说明</h2><p>这里列出七个公开项目的简短 About 文案。每个项目页都会写清主线、证据环境和未验证范围；<code>vcan</code>、Gazebo 和 QEMU 只能说明软件或仿真路径跑通，不能代替真机测试。</p>
+<h3 id="det-embodied-rt"><a href="#det-embodied-rt" class="headerlink" title="det-embodied-rt"></a>det-embodied-rt</h3><ul>
+<li><strong>About：</strong> 具身端侧推理运行时：ACT 动作块时间契约、ONNX&#x2F;ORT 后端与可复判的执行安全——按实际应用时刻选步、迟到&#x2F;过期整块拒收、超时 fail-closed。</li>
+<li><strong>证据：</strong> C++ ORT CPU parity 4.77e-7 &#x2F; 7.45e-7（tol 1e-3）；bench P50 51.7 ms &#x2F; P99 56.1 ms（x86 CPU 示例）；80 ms 就绪→第 4 步、57 ms 块整块拒收；5 s live 有效动作 98.4–99.1%；37 组 &#x2F; 470 条 CHECK + ACT adapter 64 条 CHECK。</li>
+<li><strong>边界：</strong> 本机无 GPU；TensorRT &#x2F; Orin 板端路径仅代码与 runbook 就绪（未链接、未运行）；真实相机未测；闭环是 x86 CPU + MuJoCo 仿真；ACT 不是 VLA。</li>
+<li><a href="/projects/det-embodied-rt/">看项目说明</a> · <a target="_blank" rel="noopener" href="https://github.com/Quchaosheng/det-embodied-rt">源码与文档</a></li>
+</ul>
 <h3 id="Workbench-Mobile-Home-Robot"><a href="#Workbench-Mobile-Home-Robot" class="headerlink" title="Workbench Mobile Home Robot"></a>Workbench Mobile Home Robot</h3><ul>
 <li><strong>About：</strong> 证据优先的移动家务机器人运行时；受限语义动作、追加式事件库，以及能给出 <code>confirmed</code>&#x2F;<code>refuted</code>&#x2F;<code>insufficient_evidence</code> 三态结论的验证器。</li>
 <li><strong>证据：</strong> 只读看板、离线 <code>scripted</code> fixture、SHA-256 校验的回放 artifact，以及可用 <code>validate_golden_set.py</code> 重算的 50 个 golden task 与 26 个危险请求。</li>
@@ -184,7 +190,7 @@
 <h3 id="RoboTraceOpt"><a href="#RoboTraceOpt" class="headerlink" title="RoboTraceOpt"></a>RoboTraceOpt</h3><ul>
 <li><strong>About：</strong> 把 ROS 2 应用、中间件与内核事件按可比身份和受控时间窗口归属成证据图；证据不足时拒绝下诊断结论。</li>
 <li><strong>证据：</strong> RuntimeEvent、ROS 2 tracing、eBPF&#x2F;CAN 适配、关联和配对验证流程。</li>
-<li><strong>边界：</strong> 仓库当前以 Ubuntu 22.04 &#x2F; ROS 2 Humble 和开发检查为主，不把它写成通用 24.04 &#x2F; Jazzy 路径。</li>
+<li><strong>边界：</strong> 仓库当前以 Ubuntu 22.04 &#x2F; ROS 2 Humble 和开发检查为主，不把它写成通用 24.04 &#x2F; Jazzy 路径。另在 <a target="_blank" rel="noopener" href="https://github.com/Quchaosheng/RoboTraceOpt/tree/v3-causal-gate"><code>v3-causal-gate</code></a> 分支发布 C++20 实验原型（7 跳因果 DAG、证据不足门禁、28 项断言&#x2F;8 组），真实 eBPF&#x2F;PMU 因无 root 权限未实测。</li>
 <li><a href="/projects/robotraceopt/">看项目说明</a> · <a target="_blank" rel="noopener" href="https://github.com/Quchaosheng/RoboTraceOpt">源码与运行步骤</a></li>
 </ul>
 <h3 id="Embodied-Agent-Runtime"><a href="#Embodied-Agent-Runtime" class="headerlink" title="Embodied Agent Runtime"></a>Embodied Agent Runtime</h3><ul>
