@@ -224,6 +224,12 @@
 <td>运行和检查这些步骤</td>
 </tr>
 </tbody></table>
+<h2 id="v3-实验分支（C-20）"><a href="#v3-实验分支（C-20）" class="headerlink" title="v3 实验分支（C++20）"></a>v3 实验分支（C++20）</h2><p>公开 <code>main</code> 是 Python &#x2F; ROS 2 Humble 的诊断与优化流程；另有 <a target="_blank" rel="noopener" href="https://github.com/Quchaosheng/RoboTraceOpt/tree/v3-causal-gate"><code>v3-causal-gate</code></a> 分支发布 C++20 实验原型：</p>
+<ul>
+<li>单帧 7 跳因果 DAG（相机 SOF → DMA → 前缀 → 动作头 → SHM → 实时唤醒 → CAN 回执）、乱序重排、分位数与 Perfetto JSON 导出。</li>
+<li>P99.99 次序统计量门禁要求至少 29956 个独立窗口；样本不足、丢事件或跨钟源残差超限时返回 <code>InsufficientEvidence</code>（退出码 2），四分支 CLI 可复现；本机 Linux 28 项断言 &#x2F; 8 组全绿。</li>
+<li>边界：合成 profile 只用于判定层演示；真实 eBPF&#x2F;PMU 采集器已编译，但无 root 权限导致加载与 <code>perf_event_open</code> 被 EPERM 阻塞，真实内核短链、硬件 PMU 与 GPU 对时未实测。许可证：<code>main</code> 为 Apache-2.0，v3 分支暂为 MIT（合并前需统一）。</li>
+</ul>
 <h2 id="先跑一次"><a href="#先跑一次" class="headerlink" title="先跑一次"></a>先跑一次</h2><p>下面的命令先确认核心工作区能构建、软件 smoke 能通过。性能和调度问题还要在目标环境里单独测。</p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">bash scripts/build_core.sh</span><br><span class="line"><span class="built_in">source</span> ~/.cache/robotraceopt_build/install/setup.bash</span><br><span class="line">bash scripts/run_smoke_workload.sh all 8</span><br><span class="line">python3 -m unittest discover -s tests -q</span><br></pre></td></tr></table></figure>
 
