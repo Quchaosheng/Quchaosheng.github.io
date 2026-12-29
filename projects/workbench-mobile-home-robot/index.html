@@ -178,12 +178,12 @@
 
 <figure class="project-hero-image"><img src="/image/projects/workbench-dashboard.png" alt="Workbench 只读看板：任务队列、事件序列与安全边界状态"></figure>
 
-<div class="project-facts"><div><span>运行时</span><strong>Python 3.12 · 离线可跑 · 不需要 GPU</strong></div><div><span>完成判定</span><strong>confirmed / refuted / insufficient_evidence</strong></div><div><span>证据资产</span><strong>12 冻结场景 · 24 扩展场景 · 50 golden task</strong></div></div>
+<div class="project-facts"><div><span>运行时</span><strong>Python 3.12 · 离线可跑 · 不需要 GPU</strong></div><div><span>完成判定</span><strong>confirmed / refuted / insufficient_evidence</strong></div><div><span>证据资产</span><strong>12 冻结场景 · 24 扩展场景 · 50 golden task</strong></div><div><span>三仓联动</span><strong>apps/rua-console · scripted provider · 92 项 API / 产物检查</strong></div></div>
 
 <h2 id="完成判定凭什么成立"><a href="#完成判定凭什么成立" class="headerlink" title="完成判定凭什么成立"></a>完成判定凭什么成立</h2><div class="note-flow"><span>目标</span><i>→</i><span>受限规划器<br>动作词表</span><i>→</i><span>语义动作<br>受信执行器</span><i>→</i><span>事件库<br>追加式 SQLite</span><i>→</i><span>验证器<br>检查观测</span><i>→</i><span>回放 / 看板</span></div>
 
 <p>执行侧只负责「下发并记录」，验证侧单独检查动作之后的证据。两侧分开之后，一个 <code>OK</code> 返回值最多只能推进到 <code>acknowledged</code>，要变成 <code>verified</code> 必须有覆盖任务判据的新鲜观测。</p>
-<h2 id="代码里有什么"><a href="#代码里有什么" class="headerlink" title="代码里有什么"></a>代码里有什么</h2><div class="note-map"><span><b>三态验证</b><small>证据充分才 confirmed；冲突为 refuted；缺失标为 insufficient_evidence。</small></span><span><b>事件库</b><small>追加式 SQLite 存储，带完整性校验的回放与快照备份。</small></span><span><b>动作策略</b><small>受限语义工具做失败关闭式校验，非法请求被拒绝而不是降级执行。</small></span><span><b>严格契约</b><small>11 个 JSON schema 与对应的 Pydantic 模型约束输入输出。</small></span><span><b>看板</b><small>只读 dashboard 展示任务队列、事件序列和边界状态。</small></span><span><b>设备基础</b><small>MCU、CAN、Motion、BSP 的软件边界与确定性仿真 fixture。</small></span></div>
+<h2 id="代码里有什么"><a href="#代码里有什么" class="headerlink" title="代码里有什么"></a>代码里有什么</h2><div class="note-map"><span><b>三态验证</b><small>证据充分才 confirmed；冲突为 refuted；缺失标为 insufficient_evidence。</small></span><span><b>事件库</b><small>追加式 SQLite 存储，带完整性校验的回放与快照备份。</small></span><span><b>动作策略</b><small>受限语义工具做失败关闭式校验，非法请求被拒绝而不是降级执行。</small></span><span><b>严格契约</b><small>11 个 JSON schema 与对应的 Pydantic 模型约束输入输出。</small></span><span><b>SkillRuntimeGate</b><small>接 det SkillRuntime 的并发门禁：RLock、有界记录、CANCEL 重试、close 回收，并发测试 35 项。</small></span><span><b>看板</b><small>只读 dashboard 展示任务队列、事件序列和边界状态。</small></span><span><b>设备基础</b><small>MCU、CAN、Motion、BSP 的软件边界与确定性仿真 fixture。</small></span></div>
 
 <h2 id="先跑一次"><a href="#先跑一次" class="headerlink" title="先跑一次"></a>先跑一次</h2><p>要求 Python 3.12，离线运行时不需要 GPU。</p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">git <span class="built_in">clone</span> https://github.com/Quchaosheng/workbench-mobile-home-robot.git</span><br><span class="line"><span class="built_in">cd</span> workbench-mobile-home-robot</span><br><span class="line">python -m pip install -e <span class="string">&quot;.[dev]&quot;</span></span><br><span class="line">python tools/scripts/sim_cli.py doctor</span><br><span class="line">python tools/scripts/sim_cli.py run normal-001 --runner scripted --output-dir runs/demo</span><br></pre></td></tr></table></figure>
@@ -193,9 +193,12 @@
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">python3 tools/scripts/validate_golden_set.py</span><br></pre></td></tr></table></figure>
 
 <p>它输出的就是 <code>50 tasks across 5 families and 26 dangerous requests</code>——12 个冻结场景、24 个扩展场景、五个任务族共 50 个 golden task，另有 26 个危险请求专门验证系统是否会拒绝不该执行的动作。这些数字描述的是仓库中的测试资产数量，不是现实世界里的成功率。</p>
+<p>三仓联动的检查在 <code>apps/rua-console</code>：用 scripted provider 和桌面场景跑通 Workbench → det SkillRuntime → RoboTraceOpt，92 项 API &#x2F; 产物检查；<code>test_gate_concurrency.py</code> 另跑 SkillRuntimeGate 并发测试 35 项。</p>
 <h2 id="这能说明什么"><a href="#这能说明什么" class="headerlink" title="这能说明什么"></a>这能说明什么</h2><ul>
 <li>三态判定、追加式事件库、完整性校验回放、失败关闭式动作策略和只读看板这条软件链路可以离线复现。</li>
+<li><code>apps/rua-console</code> 的三仓联动（92 项 API &#x2F; 产物检查）和 SkillRuntimeGate 并发测试（35 项）在 scripted provider 与桌面场景下通过；故障注入场景里模型自称完成也会被拦下。</li>
 <li>用 <code>scripted</code> runner 跑出的结果只是确定性 fixture，证明的是流程与判定逻辑，不是策略能力。</li>
+<li>另有本地真实 Ollama（<code>qwen3:0.6b</code>）smoke，但执行器与观测器仍是 fake；没有真实 LLM 闭环结论。</li>
 <li>没有验证真实电机运动、硬件急停、DDS 安全或闭环机器人控制；MCU、CAN、Motion、BSP 目前都停在软件边界。</li>
 <li>仿真和虚拟总线只能说明软件路径跑通，不能代替真机结论。</li>
 </ul>

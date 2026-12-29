@@ -18,14 +18,14 @@
 
 <title>RoboTraceOpt | Quchaosheng&#39;s Notes</title>
 
-    <meta name="description" content="面向 ROS 2 的跨层运行时追踪、证据准入与配对验证项目。">
+    <meta name="description" content="机器人/智能体跨层性能分析与诊断：Agent 阶段时间线、7 跳因果 DAG 与证据不足门禁。">
 
 <link rel="canonical" href="https://quchaosheng.github.io/projects/robotraceopt/">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:type" content="website">
 <meta property="og:title" content="RoboTraceOpt | Quchaosheng&#39;s Notes">
 
-    <meta property="og:description" content="面向 ROS 2 的跨层运行时追踪、证据准入与配对验证项目。">
+    <meta property="og:description" content="机器人/智能体跨层性能分析与诊断：Agent 阶段时间线、7 跳因果 DAG 与证据不足门禁。">
 
 <meta property="og:url" content="https://quchaosheng.github.io/projects/robotraceopt/">
 <meta property="og:site_name" content="Quchaosheng&#39;s Notes">
@@ -36,7 +36,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="RoboTraceOpt | Quchaosheng&#39;s Notes">
 
-    <meta name="twitter:description" content="面向 ROS 2 的跨层运行时追踪、证据准入与配对验证项目。">
+    <meta name="twitter:description" content="机器人/智能体跨层性能分析与诊断：Agent 阶段时间线、7 跳因果 DAG 与证据不足门禁。">
 
 
     <meta name="twitter:image" content="https://quchaosheng.github.io/image/projects/robotraceopt.png">
@@ -176,19 +176,19 @@
         <section class="post-content">
             <div class="page-lead">
   <p class="section-kicker">项目说明</p>
-  <p>RoboTraceOpt 把 ROS 2 应用、中间件与内核事件按可比身份和受控时间窗口归属到证据图；证据不足时拒绝下诊断结论。它可以帮助排查超时、抖动和 CAN ACK 问题，但不把关联结果包装成根因证明。</p>
+  <p>RoboTraceOpt 把一次执行拆开，回答“时间花在哪一段”。Agent 阶段从 NDJSON 读 plan / validate / dispatch / execute / observe / verify 的阶段边界，用 run_id / step_id / action_id / observation_id 对齐，缺阶段标 <code>missing</code> 不补零；旧的 7 跳控制链、因果 DAG 与证据门禁保留，证据不全时返回 <code>InsufficientEvidence</code>，不硬给根因。</p>
 </div>
 
 <div class="project-facts">
-  <div><span>目标环境</span><strong>Ubuntu 22.04 · ROS 2 Humble</strong></div>
-  <div><span>运行时信号</span><strong>RuntimeEvent · tracing · eBPF · CAN</strong></div>
-  <div><span>处理方式</span><strong>先定位，再调参数</strong></div>
+  <div><span>当前主线</span><strong>C++20，零第三方依赖 · main 即 v3（原 v3-causal-gate）</strong></div>
+  <div><span>数据接口</span><strong>Agent 阶段 NDJSON · /proc 调度采集 · 7 跳 trace</strong></div>
+  <div><span>本机验证</span><strong>40 项断言 / 9 组 · CLI 自检 13/13 · /proc 4/4 · 转换 2/2</strong></div>
 </div>
 
-<h2 id="用来查什么问题"><a href="#用来查什么问题" class="headerlink" title="用来查什么问题"></a>用来查什么问题</h2><p>机器人出现超时、抖动或 ACK 异常时，只看一份日志很难知道问题在业务回调、DDS、调度、系统调用还是总线。RoboTraceOpt 把这些记录按时间关联。记录对不上或不够时，它会保留“暂时无法判断”，不会硬给一个根因。</p>
-<div class="note-flow"><span>应用事件<br>RuntimeEvent</span><i>→</i><span>ROS 2 / eBPF / CAN<br>收集记录</span><i>→</i><span>按时间关联<br>留下来源</span><i>→</i><span>找可疑位置<br>允许未知</span><i>→</i><span>改一个设置<br>重新测试</span></div>
+<h2 id="用来查什么问题"><a href="#用来查什么问题" class="headerlink" title="用来查什么问题"></a>用来查什么问题</h2><p>机器人或 Agent 出现超时、抖动或“慢一步”时，只看一份日志很难知道问题在规划、校验、派发、执行、观测还是验证。RoboTraceOpt 把这些阶段按统一身份关联成一条时间线；记录对不上或不够时，它会保留“暂时无法判断”，不会硬给一个根因。</p>
+<div class="note-flow"><span>Agent 阶段<br>NDJSON 边界</span><i>→</i><span>按 run/step<br>配对</span><i>→</i><span>缺阶段标 missing<br>不补零</span><i>→</i><span>阶段聚合<br>异常步 / 慢步 Top-N</span><i>→</i><span>Perfetto 导出<br>保留边界</span></div>
 
-<h2 id="处理时会看什么"><a href="#处理时会看什么" class="headerlink" title="处理时会看什么"></a>处理时会看什么</h2><div class="note-map"><span><b>运行路径</b><small>先写清某类工作负载会经过哪些阶段。</small></span><span><b>事件匹配</b><small>每条系统事件都标记为匹配、未匹配或不确定。</small></span><span><b>关联结果</b><small>Trace、回调、DDS、调度和 ACK 都保留来源。</small></span><span><b>无法判断</b><small>记录缺失或冲突时，结果会明确写成证据不足。</small></span><span><b>可改设置</b><small>只尝试与问题有关的配置项。</small></span><span><b>重新测试</b><small>每次改动都要重跑，失败时保留回滚信息。</small></span></div>
+<h2 id="处理时会看什么"><a href="#处理时会看什么" class="headerlink" title="处理时会看什么"></a>处理时会看什么</h2><div class="note-map"><span><b>Agent 阶段时间线</b><small>plan / validate / dispatch / execute / observe / verify，缺哪个标 missing，只对真实出现的边界算耗时。</small></span><span><b>7 跳因果 DAG</b><small>cam_sof → dma_sync → gpu_prefill → gpu_action → shm_swap → rt_wakeup → can_ack。</small></span><span><b>证据门禁</b><small>P99.99 次序统计量要求至少 29956 个独立窗口；样本不足、丢事件、跨钟源残差超限返回 InsufficientEvidence。</small></span><span><b>无 root 采集</b><small>只读 /proc schedstat/status/stat，输出每线程 NDJSON 与 Perfetto 计数器。</small></span><span><b>Perfetto 导出</b><small>切片、因果连线、计数器、瞬时事件四种。</small></span><span><b>det 真实 trace</b><small>把 det --export-trace 的 1 kHz 控制/推理事件转成 Agent 阶段输入。</small></span></div>
 
 <h2 id="仓库里有什么"><a href="#仓库里有什么" class="headerlink" title="仓库里有什么"></a>仓库里有什么</h2><table>
 <thead>
@@ -199,53 +199,57 @@
 </tr>
 </thead>
 <tbody><tr>
-<td><code>ros2_core/</code></td>
-<td>ROS 2 Humble 包与启动文件</td>
-<td>承载三类插桩工作负载</td>
+<td><code>agent_trace.hpp</code></td>
+<td>Agent 阶段 NDJSON 解析、配对、阶段聚合、异常步&#x2F;慢步 Top-N</td>
+<td>回答“时间花在哪一段”</td>
 </tr>
 <tr>
-<td><code>diagnosis/</code></td>
-<td>证据适配、关联、图构建和推断</td>
-<td>将跨层信号变成可检查的关系</td>
+<td><code>causal_dag.hpp</code></td>
+<td>7 跳单帧路径、乱序重排、缺跳&#x2F;倒序判 incomplete</td>
+<td>旧控制链关联</td>
 </tr>
 <tr>
-<td><code>optimizer/</code></td>
-<td>动作约束、搜索、目标、验证与回滚</td>
-<td>将诊断限定到可复现实验动作</td>
+<td><code>admission_gate.hpp</code> &#x2F; <code>clock_regress.hpp</code></td>
+<td>次序统计量门禁 + 来源标记 + 跨钟源回归</td>
+<td>证据不足时拒绝下结论</td>
 </tr>
 <tr>
-<td><code>experiments/</code></td>
-<td>故障目录、受控 runner、配对比较</td>
-<td>组织 F1-F6 的开发实验流程</td>
+<td><code>trace_json.hpp</code></td>
+<td>Perfetto 兼容 JSON</td>
+<td>可视化导出</td>
 </tr>
 <tr>
-<td><code>scripts/</code></td>
-<td>构建、预检、采集、smoke 与实验入口</td>
-<td>运行和检查这些步骤</td>
+<td><code>bpf/</code>、<code>tools/perf_collector.c</code></td>
+<td>eBPF CO-RE &#x2F; PMU 采集器</td>
+<td>需 root 或 CAP_BPF 的增强源</td>
+</tr>
+<tr>
+<td><code>tools/linux_proc_collector.py</code></td>
+<td>无 root &#x2F;proc 调度采集</td>
+<td>OS 调度层证据</td>
+</tr>
+<tr>
+<td><code>tools/det_trace_to_agent_events.py</code></td>
+<td>det trace → agent-events 转换</td>
+<td>真实 1 kHz 控制&#x2F;推理样本</td>
 </tr>
 </tbody></table>
-<h2 id="v3-实验分支（C-20）"><a href="#v3-实验分支（C-20）" class="headerlink" title="v3 实验分支（C++20）"></a>v3 实验分支（C++20）</h2><p>公开 <code>main</code> 是 Python &#x2F; ROS 2 Humble 的诊断与优化流程；另有 <a target="_blank" rel="noopener" href="https://github.com/Quchaosheng/RoboTraceOpt/tree/v3-causal-gate"><code>v3-causal-gate</code></a> 分支发布 C++20 实验原型：</p>
-<ul>
-<li>单帧 7 跳因果 DAG（相机 SOF → DMA → 前缀 → 动作头 → SHM → 实时唤醒 → CAN 回执）、乱序重排、分位数与 Perfetto JSON 导出。</li>
-<li>P99.99 次序统计量门禁要求至少 29956 个独立窗口；样本不足、丢事件或跨钟源残差超限时返回 <code>InsufficientEvidence</code>（退出码 2），四分支 CLI 可复现；本机 Linux 28 项断言 &#x2F; 8 组全绿。</li>
-<li>边界：合成 profile 只用于判定层演示；真实 eBPF&#x2F;PMU 采集器已编译，但无 root 权限导致加载与 <code>perf_event_open</code> 被 EPERM 阻塞，真实内核短链、硬件 PMU 与 GPU 对时未实测。许可证：<code>main</code> 为 Apache-2.0，v3 分支暂为 MIT（合并前需统一）。</li>
-</ul>
-<h2 id="先跑一次"><a href="#先跑一次" class="headerlink" title="先跑一次"></a>先跑一次</h2><p>下面的命令先确认核心工作区能构建、软件 smoke 能通过。性能和调度问题还要在目标环境里单独测。</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">bash scripts/build_core.sh</span><br><span class="line"><span class="built_in">source</span> ~/.cache/robotraceopt_build/install/setup.bash</span><br><span class="line">bash scripts/run_smoke_workload.sh all 8</span><br><span class="line">python3 -m unittest discover -s tests -q</span><br></pre></td></tr></table></figure>
+<h2 id="先跑一次"><a href="#先跑一次" class="headerlink" title="先跑一次"></a>先跑一次</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">./build.sh                                        <span class="comment"># 编译三个二进制 + 40 项断言</span></span><br><span class="line">./build/rtopt_cli --agent-events tests/fixtures/agent_trace.ndjson --trace /tmp/agent_trace.json</span><br><span class="line">python3 tests/test_agent_trace_cli.py             <span class="comment"># Agent 阶段 CLI 自检 13/13</span></span><br><span class="line">python3 tests/test_linux_proc_collector.py        <span class="comment"># 无 root /proc 采集器 4/4</span></span><br><span class="line">python3 tests/test_det_trace_converter.py         <span class="comment"># det trace 转换 2/2</span></span><br></pre></td></tr></table></figure>
 
-<p>在 RDK X5 上，先跑只读能力检查，再决定哪些测试能放到原生 Linux 或 X5 上。预检、dry-run、WSL 和 vcan 的结果只用于开发检查。</p>
+<p>输入必须显式指定：<code>rtopt_cli</code> 无参数打印 usage 并返回 64；<code>--synthetic</code> 必须显式给出。</p>
 <h2 id="现在能说明什么"><a href="#现在能说明什么" class="headerlink" title="现在能说明什么"></a>现在能说明什么</h2><ul>
-<li>代码里有 RuntimeEvent v2 插桩、<code>ros2_tracing</code>、eBPF 调度记录、SocketCAN&#x2F;vcan ACK 适配、关联和配置搜索逻辑。</li>
-<li>WSL dry-run、RuntimeEvent-only 和 vcan 可以检查链路和协议，不能用来说明正式调度归因或物理 CAN。</li>
-<li>要下正式结论，还要有原生 Linux 或 X5 测试、环境报告和完整的输出文件。</li>
+<li>C++20 主路径零第三方依赖，40 项断言 &#x2F; 9 组通过；Agent 阶段 CLI 自检 13&#x2F;13（格式 fixture，含阶段聚合）。</li>
+<li>无 root <code>/proc</code> 调度采集器 4&#x2F;4，真实 <code>det_rt_demo</code> 2.5 s 样本产出 80 行 NDJSON 与 Perfetto 83 个事件（OS 调度证据，不是 GPU&#x2F;DMA&#x2F;CAN 证据）。</li>
+<li>det <code>--export-trace</code> 的真实 1 kHz 控制&#x2F;推理 trace 转换 2&#x2F;2：bound_idle 5718 条 &#x2F; bound_stress_infer 5422 条，Perfetto JSON 9733 &#x2F; 9431 个事件；只覆盖 plan&#x2F;execute&#x2F;observe，validate&#x2F;dispatch&#x2F;verify 全为 missing。</li>
+<li>7 跳合成 profile 分支、诊断正确性矩阵 9&#x2F;9 自检、CSV 缺来源判定、Perfetto 导出、用户态探针均可复跑。</li>
 </ul>
-<h2 id="真机测试还缺什么"><a href="#真机测试还缺什么" class="headerlink" title="真机测试还缺什么"></a>真机测试还缺什么</h2><ol>
-<li>先确认目标平台上的 ROS 2、tracing 和 eBPF 都可用。</li>
-<li>开始前确定测试用例、输入、seed 和输出目录。</li>
-<li>成功时写入 <code>artifact_manifest.json</code>，保留输出文件的来源和哈希。</li>
-<li>通过、失败和中断的测试都保留；下一次测试用新的目录，不覆盖旧结果。</li>
-</ol>
-<p><strong>入口：</strong> <a target="_blank" rel="noopener" href="https://github.com/Quchaosheng/RoboTraceOpt">GitHub 源码与运行说明</a> · <a href="/projects/">项目总览</a> · <a href="/paths/">学习路径</a></p>
+<h2 id="还没验证什么"><a href="#还没验证什么" class="headerlink" title="还没验证什么"></a>还没验证什么</h2><ul>
+<li><strong>真实采集</strong>：eBPF 加载与 <code>perf_event_open</code> 在本机无 root 下被 EPERM 阻塞；GPU 硬件时钟对时未实测；7 跳真实内核短链未跑通。</li>
+<li><strong>Agent 采集</strong>：Agent 阶段目前是数据接口 + 格式 fixture + det 真实 trace 转换，不是真实 LLM&#x2F;工具&#x2F;机器人 agent 调用的采集器，也不做自动因果归因。</li>
+<li><strong>无 root <code>/proc</code> 采集</strong>只证明 OS 调度层，不是 GPU&#x2F;DMA&#x2F;CAN 证据，也不冒充 7 跳 trace。</li>
+<li>旧 Python &#x2F; ROS 2 Humble 的跨层诊断流程保留在仓库历史与 <code>v2-legacy</code> 分支，不再作为主线。</li>
+</ul>
+<p><strong>入口：</strong> <a target="_blank" rel="noopener" href="https://github.com/Quchaosheng/RoboTraceOpt">GitHub 源码与运行说明</a> · <a target="_blank" rel="noopener" href="https://github.com/Quchaosheng/RoboTraceOpt/blob/main/docs/AGENT-TRACE.md">Agent 阶段时间线</a> · <a href="/projects/">项目总览</a> · <a href="/paths/">学习路径</a></p>
 
         </section>
     </article>
