@@ -4,13 +4,13 @@ date: 2026-07-14 10:00:00
 layout: page
 ---
 
-我是渠超胜，C++ / Linux 系统软件工程师，专注端侧 AI 推理与性能优化；也做机器人系统软件、ROS 2 任务运行时、跨层观测与 RISC-V 启动/隔离的工程实践。目前在公开 ACT 模型上做 ONNX 导出 → C++ ORT 推理运行时（时间契约、parity、timeline/live），并把「证据不足时拒答」的门禁与动作来源追溯沉淀成可复跑材料。
+我是渠超胜，C++ / Linux 系统软件工程师，专注端侧 AI 推理与性能优化；也做机器人系统软件、ROS 2 任务运行时、跨层观测与 RISC-V 启动/隔离的工程实践。目前在公开 ACT 模型上做 ONNX 导出 → C++ ORT 推理运行时（时间契约、parity、timeline/live），并向上补了 CUA / RUA 共用的 SkillRuntime 执行层；把「证据不足时拒答」的门禁与动作来源追溯沉淀成可复跑材料。
 
 这里的项目和文章按代码、测试、运行日志与验证环境说明。AI 辅助开发、仿真和虚拟总线可以帮助复现软件路径，但不自动等于个人全量原创，也不替代真机结论。
 
 ## 从哪里开始
 
-- [项目记录](/projects/)：查看七个公开项目的主线、证据环境和当前边界（含 det-embodied-rt、RoboTraceOpt v3 分支）。
+- [项目记录](/projects/)：查看七个公开项目的主线、证据环境和当前边界（含 det-embodied-rt、RoboTraceOpt、Workbench）。
 - [学习路线](/paths/)：把 Linux 内核、ROS 2、嵌入式和机器人主题串成阅读顺序。
 - [文章分类](/category/)：按主题查找工程笔记。
 - [站内搜索](/search/)：按命令、函数名或问题关键词检索。
@@ -27,9 +27,10 @@ layout: page
 
 ## 当前方向（2026-12）
 
-- **端侧推理运行时**：C++20 时间契约、ACT 100×14 动作块、ONNX/ORT parity 与 TensorRT 板端路径（未实测）。
-- **跨层证据**：RoboTraceOpt 的 RuntimeEvent/ROS 2 tracing/eBPF/CAN 证据图，证据不足时返回 `InsufficientEvidence`。
-- **上游贡献**：Linux 主线 2 项；ROS 2/机器人中间件 16 项 PR 合入（登记表见 GitHub 主页，待审与未合入分开列）。
+- **端侧推理运行时**：C++20 时间契约、ACT 100×14 动作块、ONNX/ORT parity、SkillRuntime 执行协议与 TensorRT 板端路径（未实测）；本机 Linux 实时隔离：绑核 idle tick jitter p99 57.3 µs，推理核被抢占时控制 p99 55.7 µs。
+- **跨层证据**：RoboTraceOpt 的 Agent 阶段时间线（缺阶段标 `missing`）、7 跳因果 DAG 与证据门禁；证据不足时返回 `InsufficientEvidence`。
+- **三仓联动**：Workbench `apps/rua-console` 用 scripted provider 跑通三仓，92 项 API / 产物检查，SkillRuntimeGate 并发测试 35 项。
+- **上游贡献**：Linux 主线 3 项；ROS 2/机器人中间件 16 项 PR 合入（登记表见 GitHub 主页，待审与未合入分开列）。
 
 ## 内容说明
 
@@ -40,4 +41,3 @@ layout: page
 GitHub：[Quchaosheng](https://github.com/Quchaosheng)
 
 网站：[quchaosheng.github.io](https://quchaosheng.github.io/)
-

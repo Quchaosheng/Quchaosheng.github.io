@@ -11,22 +11,22 @@ layout: page
 ### det-embodied-rt
 
 - **About：** 具身端侧推理运行时：ACT 动作块时间契约、ONNX/ORT 后端与可复判的执行安全——按实际应用时刻选步、迟到/过期整块拒收、超时 fail-closed。
-- **证据：** C++ ORT CPU parity 4.77e-7 / 7.45e-7（tol 1e-3）；bench P50 51.7 ms / P99 56.1 ms（x86 CPU 示例）；80 ms 就绪→第 4 步、57 ms 块整块拒收；5 s live 有效动作 98.4–99.1%；37 组 / 470 条 CHECK + ACT adapter 64 条 CHECK。
+- **证据：** C++ ORT CPU parity 4.77e-7 / 7.45e-7（tol 1e-3）；bench P50 51.7 ms / P99 56.1 ms（x86 CPU 示例）；80 ms 就绪→第 4 步、57 ms 块整块拒收；5 s live 有效动作 98.4–99.1%；核心回归 38 组 / 488 条 CHECK + ACT adapter 64 条 CHECK；SkillRuntime 17 组 / 798 条 CHECK（fake backend）；本机 Linux 绑核 idle tick jitter p99 57.3 µs（未绑定 84.5 µs），推理核被抢占时 infer p50 303→581 ms 而控制 p99 55.7 µs；POSIX SHM 往返 p50 1.44→1.02 ms（mock IPC）。
 - **边界：** 本机无 GPU；TensorRT / Orin 板端路径仅代码与 runbook 就绪（未链接、未运行）；真实相机未测；闭环是 x86 CPU + MuJoCo 仿真；ACT 不是 VLA。
 - [看项目说明](/projects/det-embodied-rt/) · [源码与文档](https://github.com/Quchaosheng/det-embodied-rt)
 
 ### Workbench Mobile Home Robot
 
-- **About：** 证据优先的移动家务机器人运行时；受限语义动作、追加式事件库，以及能给出 `confirmed`/`refuted`/`insufficient_evidence` 三态结论的验证器。
-- **证据：** 只读看板、离线 `scripted` fixture、SHA-256 校验的回放 artifact，以及可用 `validate_golden_set.py` 重算的 50 个 golden task 与 26 个危险请求。
+- **About：** 证据优先的移动家务机器人运行时；受限语义动作、追加式事件库，以及能给出 `confirmed`/`refuted`/`insufficient_evidence` 三态结论的验证器；`apps/rua-console` 用 scripted provider 跑通 det SkillRuntime 与 RoboTraceOpt 的三仓联动。
+- **证据：** 只读看板、离线 `scripted` fixture、SHA-256 校验的回放 artifact，50 个 golden task 与 26 个危险请求（`validate_golden_set.py` 可重算）；三仓联动 92 项 API / 产物检查；SkillRuntimeGate 并发测试 35 项；故障注入里模型自称完成也会被拦下。
 - **边界：** 未验证真实电机运动、硬件急停、DDS 安全或闭环控制；MCU、CAN、Motion、BSP 停在软件边界。
 - [看项目说明](/projects/workbench-mobile-home-robot/) · [源码与文档](https://github.com/Quchaosheng/workbench-mobile-home-robot)
 
 ### RoboTraceOpt
 
-- **About：** 把 ROS 2 应用、中间件与内核事件按可比身份和受控时间窗口归属成证据图；证据不足时拒绝下诊断结论。
-- **证据：** RuntimeEvent、ROS 2 tracing、eBPF/CAN 适配、关联和配对验证流程。
-- **边界：** 仓库当前以 Ubuntu 22.04 / ROS 2 Humble 和开发检查为主，不把它写成通用 24.04 / Jazzy 路径。另在 [`v3-causal-gate`](https://github.com/Quchaosheng/RoboTraceOpt/tree/v3-causal-gate) 分支发布 C++20 实验原型（7 跳因果 DAG、证据不足门禁、28 项断言/8 组），真实 eBPF/PMU 因无 root 权限未实测。
+- **About：** 把一次 Agent 执行拆成 plan / validate / dispatch / execute / observe / verify 阶段，回答“时间花在哪一段”；缺阶段标 `missing` 不补零。旧的 7 跳因果 DAG 与证据门禁保留，证据不全时返回 `InsufficientEvidence`。
+- **证据：** C++20 主路径 40 项断言 / 9 组；Agent 阶段 CLI 自检 13/13（格式 fixture）；无 root `/proc` 调度采集器 4/4；det `--export-trace` 真实 1 kHz 控制/推理 trace 转换 2/2（只覆盖 plan/execute/observe）。
+- **边界：** 真实 LLM/工具/机器人 agent 采集、真实 eBPF/PMU（无 root EPERM）与 GPU 对时未实测；旧 Python/ROS 2 Humble 流程保留在仓库历史与 `v2-legacy` 分支。
 - [看项目说明](/projects/robotraceopt/) · [源码与运行步骤](https://github.com/Quchaosheng/RoboTraceOpt)
 
 ### Embodied Agent Runtime
